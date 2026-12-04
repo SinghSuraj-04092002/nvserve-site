@@ -1206,6 +1206,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Website">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publishing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publishing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1358,6 +1375,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Website">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publishing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publishing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1561,8 +1595,19 @@ newest glibc the binaries need, and is never lower than 2.34.</p>
 </ul>
 <p>It pauses when off screen, and visitors who ask for reduced motion get a still frame. When
 <code>mkdocs serve</code> does not pick up a change to <code>overrides/</code>, restart it.</p>
-<p>The built <code>site/</code> folder is a static site, so GitHub Pages (or any static host) can serve it
-as-is, for example with <code>mkdocs gh-deploy</code> or a GitHub Actions workflow.</p>
+<h3 id="publishing">Publishing<a class="headerlink" href="#publishing" title="Permanent link">&para;</a></h3>
+<p>The site is served at <a href="https://nvserve.in">https://nvserve.in</a> by GitHub Pages, from the <code>gh-pages</code> branch of the
+public <code>nvserve-site</code> repository. That repository holds only the built HTML; the sources stay
+here. <code>docs/CNAME</code> carries the domain into every build.</p>
+<p>Once per clone, add the site repository as a remote:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>site<span class="w"> </span>https://github.com/SinghSuraj-04092002/nvserve-site.git
+</code></pre></div>
+<p>Then, to publish the current docs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mkdocs<span class="w"> </span>gh-deploy<span class="w"> </span>--strict<span class="w"> </span>--remote-name<span class="w"> </span>site<span class="w"> </span>--remote-branch<span class="w"> </span>gh-pages
+</code></pre></div>
+<p>It builds the site, commits it to <code>gh-pages</code> and pushes it. Pages updates within a minute or
+two. <code>ARCHITECTURE.md</code> and <code>NVPACK_FORMAT.md</code> are excluded in <code>mkdocs.yml</code> and never
+published.</p>
 <h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Set the workspace <code>version</code> in <code>Cargo.toml</code>.</li>
