@@ -16,6 +16,8 @@
         <link rel="prev" href="../changelog/">
       
       
+        <link rel="next" href="../license/">
+      
       
         
       
@@ -966,6 +968,8 @@
       
         
       
+        
+      
     
     
     
@@ -1240,6 +1244,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1603,11 +1635,13 @@ here. <code>docs/CNAME</code> carries the domain into every build.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>remote<span class="w"> </span>add<span class="w"> </span>site<span class="w"> </span>https://github.com/SinghSuraj-04092002/nvserve-site.git
 </code></pre></div>
 <p>Then, to publish the current docs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mkdocs<span class="w"> </span>gh-deploy<span class="w"> </span>--strict<span class="w"> </span>--remote-name<span class="w"> </span>site<span class="w"> </span>--remote-branch<span class="w"> </span>gh-pages
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">.\</span><span class="n">scripts</span><span class="p">\</span><span class="n">deploy_site</span><span class="p">.</span><span class="n">ps1</span>
 </code></pre></div>
-<p>It builds the site, commits it to <code>gh-pages</code> and pushes it. Pages updates within a minute or
-two. <code>ARCHITECTURE.md</code> and <code>NVPACK_FORMAT.md</code> are excluded in <code>mkdocs.yml</code> and never
-published.</p>
+<p>It builds the site strictly, adds the public repository's README (<code>website/README.md</code>) and
+both license files, commits the result to <code>gh-pages</code> and pushes it. Pass <code>-Python</code> to use the
+Python that has mkdocs-material installed, and <code>-NoPush</code> to commit locally only. Pages updates
+within a minute or two. <code>ARCHITECTURE.md</code> and <code>NVPACK_FORMAT.md</code> are excluded in <code>mkdocs.yml</code>
+and never published.</p>
 <h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Set the workspace <code>version</code> in <code>Cargo.toml</code>.</li>
@@ -1668,6 +1702,22 @@ published.</p>
             </div>
           </a>
         
+        
+          
+          <a href="../license/" class="md-footer__link md-footer__link--next" aria-label="Next: License">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                License
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
         
       </nav>
     
