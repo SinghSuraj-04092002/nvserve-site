@@ -1,0 +1,625 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Run 70B-class and mixture-of-experts LLMs on machines with 4–8 GB of RAM, streaming weights from SSD.">
+      
+      
+      
+        <link rel="canonical" href="https://nvserve.in/">
+      
+      
+      
+        <link rel="next" href="getting-started/installation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Run big LLMs on small machines - NVserve</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="stylesheets/extra.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <link rel="stylesheet" href="assets/landing/landing.css">
+  <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#nvserve" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="." title="NVserve" class="md-header__button md-logo" aria-label="NVserve" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m6 2a6 6 0 0 0-6 6c0 3.31 2.69 6 6.1 6l-.88-2.23a1.01 1.01 0 0 1 .37-1.37l.86-.5a1.01 1.01 0 0 1 1.37.37l1.92 2.42A5.98 5.98 0 0 0 18 10a6 6 0 0 0-6-6m0 5a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m-5 9a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m5.09-4.73 2.49 6.31 2.59-1.5-4.22-5.31z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NVserve
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Run big LLMs on small machines
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="guides/models/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="reference/cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="benchmarks/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Benchmarks
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="troubleshooting/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Troubleshooting
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="changelog/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+<div class="nvl" id="nvl">
+
+  <!-- Hero: the 3D scene fills the section; text sits on top of it. -->
+  <section class="nvl-hero" aria-labelledby="nvl-title">
+    <canvas class="nvl-hero__canvas" id="nvl-canvas" aria-hidden="true"></canvas>
+    <div class="nvl-hero__glow" aria-hidden="true"></div>
+
+    <div class="nvl-hero__text">
+      <span class="nvl-badge"><span class="nvl-dot"></span>v0.5.0 · Windows &amp; Linux · OpenAI API</span>
+      <h1 id="nvl-title">Big models.<br><span class="nvl-grad">Small machines.</span></h1>
+      <p class="nvl-lead">
+        Run 70B-class and mixture-of-experts LLMs on an ordinary system with 4–8&nbsp;GB of RAM and no GPU.
+        NVserve streams the weights from your SSD one layer at a time.
+      </p>
+      <div class="nvl-cta">
+        <a class="nvl-btn nvl-btn--primary" href="getting-started/quickstart/">Get started <span aria-hidden="true">→</span></a>
+        <a class="nvl-btn" href="getting-started/installation/">Install</a>
+        <a class="nvl-btn nvl-btn--ghost" href="https://pypi.org/project/nvserve/">PyPI</a>
+      </div>
+
+      <div class="nvl-install" data-tabs>
+        <div class="nvl-install__tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="win">Windows</button>
+          <button role="tab" aria-selected="false" data-tab="linux">Linux</button>
+        </div>
+        <div class="nvl-install__panel" data-panel="win">
+          <code>pip install nvserve</code>
+          <button class="nvl-copy" aria-label="Copy the Windows install command">Copy</button>
+        </div>
+        <div class="nvl-install__panel" data-panel="linux" hidden>
+          <code>pipx install nvserve</code>
+          <button class="nvl-copy" aria-label="Copy the Linux install command">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live readout of the simulation in the scene. -->
+    <div class="nvl-hud" aria-hidden="true">
+      <div class="nvl-hud__title">Live: Qwen3-30B-A3B, 4 GiB cap</div>
+      <div class="nvl-hud__row"><span>Layer</span><b id="nvl-layer">1 / 48</b></div>
+      <div class="nvl-hud__row"><span>Pass</span><b id="nvl-pass">1</b></div>
+      <div class="nvl-hud__row"><span>Model on disk</span><b>17.3 GiB</b></div>
+      <div class="nvl-hud__row"><span>RAM used</span><b>2.9 GiB</b></div>
+      <div class="nvl-hud__legend">
+        <span><i class="nvl-sw nvl-sw--disk"></i>expert read from SSD</span>
+        <span><i class="nvl-sw nvl-sw--cache"></i>expert cache hit</span>
+        <span><i class="nvl-sw nvl-sw--slot"></i>layer in a RAM slot</span>
+      </div>
+    </div>
+
+    <div class="nvl-stream" aria-hidden="true">
+      <div class="nvl-stream__label">Generated tokens</div>
+      <div class="nvl-stream__text" id="nvl-stream"><span class="nvl-caret"></span></div>
+    </div>
+
+    <a class="nvl-scroll" href="#nvl-stats" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <!-- Headline numbers. -->
+  <section class="nvl-stats" id="nvl-stats">
+    <div class="nvl-stat nvl-reveal">
+      <div class="nvl-stat__num"><span data-count="39.6" data-decimals="1">0</span> GiB</div>
+      <div class="nvl-stat__label">Llama-3.1-70B on disk</div>
+    </div>
+    <div class="nvl-stat nvl-reveal">
+      <div class="nvl-stat__num">&lt; <span data-count="3.2" data-decimals="1">0</span> GiB</div>
+      <div class="nvl-stat__label">RAM to run it</div>
+    </div>
+    <div class="nvl-stat nvl-reveal">
+      <div class="nvl-stat__num"><span data-count="0">0</span></div>
+      <div class="nvl-stat__label">GPUs needed</div>
+    </div>
+    <div class="nvl-stat nvl-reveal">
+      <div class="nvl-stat__num"><span data-count="2.7" data-decimals="1">0</span>×</div>
+      <div class="nvl-stat__label">faster with speculative decoding</div>
+    </div>
+  </section>
+
+  <!-- How it works: an animated pipeline. -->
+  <section class="nvl-section" id="nvl-how">
+    <h2 class="nvl-h2 nvl-reveal">How it works</h2>
+    <p class="nvl-sub nvl-reveal">A model never has to fit in memory. Only the layer being computed does.</p>
+    <div class="nvl-pipe nvl-reveal" aria-hidden="true">
+      <div class="nvl-pipe__node"><div class="nvl-pipe__icon">▤</div><b>SSD</b><small>the whole model, as an .nvpack</small></div>
+      <div class="nvl-pipe__wire"><i></i><i></i><i></i></div>
+      <div class="nvl-pipe__node"><div class="nvl-pipe__icon">⧉</div><b>2 RAM slots</b><small>next layer reads while this one computes</small></div>
+      <div class="nvl-pipe__wire"><i></i><i></i><i></i></div>
+      <div class="nvl-pipe__node"><div class="nvl-pipe__icon">⚙</div><b>CPU</b><small>quantized math on the weights in place</small></div>
+      <div class="nvl-pipe__wire"><i></i><i></i><i></i></div>
+      <div class="nvl-pipe__node"><div class="nvl-pipe__icon">✦</div><b>Tokens</b><small>streamed to any OpenAI client</small></div>
+    </div>
+    <div class="nvl-grid3">
+      <article class="nvl-card nvl-tilt nvl-reveal">
+        <h3>Streams with direct I/O</h3>
+        <p>Each layer is one aligned block, read straight into a small ring of buffers. The disk stays busy, the page cache stays out of the way.</p>
+        <a href="guides/memory/">Memory and performance →</a>
+      </article>
+      <article class="nvl-card nvl-tilt nvl-reveal">
+        <h3>Reads only the experts it needs</h3>
+        <p>Mixture-of-experts layers fetch just the routed experts, cache the hot ones, and predict the next layer's experts to read them ahead.</p>
+        <a href="reference/supported-models/">Supported models →</a>
+      </article>
+      <article class="nvl-card nvl-tilt nvl-reveal">
+        <h3>Several tokens per pass</h3>
+        <p>A small draft model guesses ahead and one pass of the big model checks every guess. Concurrent requests share each pass too.</p>
+        <a href="guides/speculative-decoding/">Speculative decoding →</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Terminal demo. -->
+  <section class="nvl-section nvl-section--split" id="nvl-try">
+    <div class="nvl-split__text nvl-reveal">
+      <h2 class="nvl-h2">Three commands</h2>
+      <p class="nvl-sub">Convert any supported GGUF once. Then chat, or serve it to the OpenAI SDK, LangChain, Open WebUI and the rest.</p>
+      <ul class="nvl-checks">
+        <li><code>/v1/chat/completions</code> with streaming and stop strings</li>
+        <li>Reasoning output in <code>reasoning_content</code></li>
+        <li>A memory plan before anything loads</li>
+      </ul>
+      <a class="nvl-btn nvl-btn--primary" href="getting-started/quickstart/">Quick start <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="nvl-term nvl-reveal" id="nvl-term">
+      <div class="nvl-term__bar"><i></i><i></i><i></i><span>nvserve</span><button class="nvl-term__replay" aria-label="Replay the terminal animation">↻</button></div>
+      <pre class="nvl-term__body" id="nvl-term-body" aria-label="Example session: convert, then serve, then query"></pre>
+    </div>
+  </section>
+
+  <!-- Benchmarks. -->
+  <section class="nvl-section" id="nvl-bench">
+    <h2 class="nvl-h2 nvl-reveal">Measured on a regular PC</h2>
+    <p class="nvl-sub nvl-reveal">Intel Core Ultra 7, PCIe 4.0 NVMe, Q4_K_M models, 4 GiB memory cap.</p>
+    <div class="nvl-bench nvl-reveal">
+      <div class="nvl-bench__legend"><span><i class="nvl-sw nvl-sw--disk"></i>size on disk</span><span><i class="nvl-sw nvl-sw--slot"></i>RAM used</span></div>
+      <div class="nvl-bench__row" data-model="Llama-3.1-70B">
+        <div class="nvl-bench__name">Llama-3.1-70B <small>4.2 s/token with a 1B draft</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="39.6"><span>39.6 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="3.2"><span>3.2 GiB</span></div></div>
+      </div>
+      <div class="nvl-bench__row">
+        <div class="nvl-bench__name">Qwen3-30B-A3B <small>0.35–0.47 s/token</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="17.3"><span>17.3 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="2.9"><span>2.9 GiB</span></div></div>
+      </div>
+      <div class="nvl-bench__row">
+        <div class="nvl-bench__name">Moonlight-16B-A3B <small>0.31–0.35 s/token</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="9.8"><span>9.8 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="3.0"><span>3.0 GiB</span></div></div>
+      </div>
+      <div class="nvl-bench__row">
+        <div class="nvl-bench__name">DeepSeek-V2-Lite <small>0.35 s/token</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="9.7"><span>9.7 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="2.9"><span>2.9 GiB</span></div></div>
+      </div>
+      <a class="nvl-link" href="benchmarks/">All benchmarks →</a>
+    </div>
+  </section>
+
+  <!-- Models. -->
+  <section class="nvl-section" id="nvl-models">
+    <h2 class="nvl-h2 nvl-reveal">Bring your GGUF</h2>
+    <p class="nvl-sub nvl-reveal">Validated against independent implementations, token for token.</p>
+    <div class="nvl-models">
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>Llama 3.x</b><span>1B · 8B · 70B</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>Qwen2.5</b><span>0.5B · 72B</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>Qwen3 MoE</b><span>30B-A3B · thinking</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>DeepSeek-V2</b><span>latent attention</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>DeepSeek-V3 arch</b><span>Moonlight-16B-A3B</span></div>
+    </div>
+  </section>
+
+  <!-- Final call to action. -->
+  <section class="nvl-final">
+    <h2 class="nvl-reveal">Your system can run that model.</h2>
+    <div class="nvl-cta nvl-reveal">
+      <a class="nvl-btn nvl-btn--primary" href="getting-started/installation/">Install NVserve</a>
+      <a class="nvl-btn" href="guides/serving/">Serve the OpenAI API</a>
+    </div>
+  </section>
+</div>
+
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+        
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+        
+          
+          <a href="getting-started/installation/" class="md-footer__link md-footer__link--next" aria-label="Next: Installation">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Installation
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Suraj Singh · Licensed under MIT OR Apache-2.0
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  <script type="module" src="assets/landing/landing.js"></script>
+
+  </body>
+</html>
