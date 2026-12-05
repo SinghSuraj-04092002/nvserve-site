@@ -1644,11 +1644,17 @@ within a minute or two. <code>ARCHITECTURE.md</code> and <code>NVPACK_FORMAT.md<
 and never published.</p>
 <h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Set the workspace <code>version</code> in <code>Cargo.toml</code>.</li>
+<li>Set the workspace <code>version</code> in <code>Cargo.toml</code>. Update the version in the README (status and
+   versions table), <code>docs/getting-started/installation.md</code>, the landing page badge in
+   <code>overrides/home.html</code>, and add a section to <code>docs/changelog.md</code>.</li>
 <li>Run the tests on Windows and Linux.</li>
+<li>Build the archives and wheels: <code>scripts/package.ps1</code> on Windows and <code>scripts/package.sh</code> on
+   Linux.</li>
 <li>Merge <code>dev</code> into <code>main</code> through a pull request.</li>
-<li>Tag <code>vX.Y.Z</code> on <code>main</code>, publish the GitHub release with notes, and attach the archives
-   from <code>dist/</code>.</li>
+<li>Tag <code>vX.Y.Z</code> on <code>main</code>, publish the GitHub release with notes, and attach the archives and
+   wheels from <code>dist/</code>, with their <code>.sha256</code> files.</li>
+<li>Upload both wheels to PyPI with twine (see <a href="#pip-wheels">pip wheels</a>).</li>
+<li>Publish the website with <code>scripts/deploy_site.ps1</code>.</li>
 </ol>
 
 
