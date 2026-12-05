@@ -45,7 +45,9 @@
   min-height: min(100svh, 900px);
   display: flex;
   align-items: center;
-  padding: 5rem clamp(1rem, 5vw, 5rem) 6rem;
+  /* The bottom padding keeps the hero text clear of the "Generated tokens" box, which sits
+     in the bottom-right corner. */
+  padding: 5rem clamp(1rem, 5vw, 5rem) 13rem;
   isolation: isolate;
 }
 
@@ -512,6 +514,12 @@
   .nvl-grid3, .nvl-section--split { grid-template-columns: 1fr; }
   .nvl-models { grid-template-columns: repeat(2, 1fr); }
   .nvl-bench__row { grid-template-columns: 1fr; }
+}
+
+/* Phones: keep the three hero buttons on one row. */
+@media (max-width: 30em) {
+  .nvl-hero .nvl-cta { gap: 0.5rem; flex-wrap: nowrap; }
+  .nvl-hero .nvl-btn { padding: 0.65rem 0.85rem; font-size: 0.85rem; white-space: nowrap; }
 }
 
 @keyframes nvl-flow-v {
