@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1245,8 +1245,8 @@ LangChain, LlamaIndex, Open WebUI and other OpenAI-compatible tools work with it
 </tr>
 <tr>
 <td><code>--max-batch</code></td>
-<td><code>4</code></td>
-<td>requests generated together; more wait in a queue (also capped by <code>--mem-limit</code>)</td>
+<td><code>auto</code></td>
+<td>requests generated together; more wait in a queue. <code>auto</code>: 4, and more while passes wait on the disk (see below); always capped by <code>--mem-limit</code></td>
 </tr>
 <tr>
 <td><code>--default-max-tokens</code></td>
@@ -1261,7 +1261,7 @@ LangChain, LlamaIndex, Open WebUI and other OpenAI-compatible tools work with it
 <tr>
 <td><code>--draft</code>, <code>--lookup</code>, <code>--draft-tokens</code></td>
 <td>off</td>
-<td><a href="../speculative-decoding/">speculative decoding</a> for a lone request</td>
+<td><a href="../speculative-decoding/">speculative decoding</a> for every request</td>
 </tr>
 </tbody>
 </table>
@@ -1317,9 +1317,16 @@ is a pass over the weights, so you can turn it off:</p>
 <p>Requests that arrive together share every pass over the weights, so the server's total
 throughput grows with the number of active requests, up to <code>--max-batch</code>. Requests join and
 leave between passes. A client that disconnects is cancelled at the next pass.</p>
-<p>With <code>--draft</code> or <code>--lookup</code>, the server speculates while exactly one request is
-generating. Concurrent requests share plain passes instead, and speculation resumes when
-one request is left.</p>
+<p>With <code>--max-batch auto</code> (the default), 4 requests always run together. More join, one per
+pass, while the passes still spend part of their time waiting for the disk: there, an
+extra request's rows only use compute that would otherwise sit idle. Growth stops when the
+compute catches up with the reads, or at what <code>--mem-limit</code> allows (at most 32; 8 without
+<code>--mem-limit</code>). With 12 requests at once, Llama-3.1-8B under 8 GiB served 9.2 tokens/s with
+<code>auto</code>, against 4.0 with <code>--max-batch 4</code>. A number fixes the limit.</p>
+<p>With <code>--draft</code> or <code>--lookup</code>, every request speculates. Each gets its own draft tokens (the
+draft model's steps are shared between requests), and one pass of the model verifies all of
+them, next to any prompt still being read. With greedy sampling every request's text is the
+same as without speculation.</p>
 <h2 id="health-and-models">Health and models<a class="headerlink" href="#health-and-models" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>http://127.0.0.1:8080/health<span class="w">        </span><span class="c1"># "ok"</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl<span class="w"> </span>http://127.0.0.1:8080/v1/models<span class="w">     </span><span class="c1"># the one model being served</span>

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1212,13 +1212,18 @@
 <p>Mixture-of-experts models run fastest per unit of quality. With large dense models,
 <a href="../speculative-decoding/">speculative decoding</a> makes the biggest difference.
 - <strong>Split files:</strong> some very large models are published as several files
-  (<code>...-00001-of-00004.gguf</code>). These are not supported yet; use a single-file GGUF.</p>
+  (<code>...-00001-of-00004.gguf</code>). Keep them together in one folder and name any one of them;
+  see <a href="#converting">Converting</a>.</p>
 </li>
 </ul>
 <h2 id="converting">Converting<a class="headerlink" href="#converting" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nvserve<span class="w"> </span>convert<span class="w"> </span>model.gguf<span class="w"> </span>model.nvpack
 </code></pre></div>
 <ul>
+<li><strong>Split models:</strong> for a model published as several files, give the first one:
+  <code>nvserve convert model-00001-of-00004.gguf model.nvpack</code>. NVserve finds the others beside
+  it, checks that none is missing, and writes one <code>.nvpack</code>, the same as from a single file.
+  <code>inspect</code> and <code>verify --against</code> take split models the same way.</li>
 <li><strong>Exact copy:</strong> the weights are not changed, only regrouped. Each decoder layer becomes one
   4 KiB-aligned block, and each mixture-of-experts expert becomes a block of its own.</li>
 <li><strong>Memory:</strong> conversion uses little, whatever the model size, and needs as much free disk

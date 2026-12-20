@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -974,10 +974,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#mixture-of-experts-models-4-gib-cap" class="md-nav__link">
+  <a href="#mixture-of-experts-models" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mixture-of-experts models (4 GiB cap)
+        Mixture-of-experts models
       
     </span>
   </a>
@@ -989,6 +989,17 @@
     <span class="md-ellipsis">
       
         Dense models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#several-requests-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several requests at once
       
     </span>
   </a>
@@ -1101,10 +1112,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#mixture-of-experts-models-4-gib-cap" class="md-nav__link">
+  <a href="#mixture-of-experts-models" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mixture-of-experts models (4 GiB cap)
+        Mixture-of-experts models
       
     </span>
   </a>
@@ -1116,6 +1127,17 @@
     <span class="md-ellipsis">
       
         Dense models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#several-requests-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several requests at once
       
     </span>
   </a>
@@ -1185,55 +1207,70 @@
 
 <h1 id="benchmarks">Benchmarks<a class="headerlink" href="#benchmarks" title="Permanent link">&para;</a></h1>
 <p>All numbers were measured on one system with an Intel Core Ultra 7 255H (16 cores) and a
-Kioxia PCIe 4.0 NVMe SSD. They use Q4_K_M models, NVserve's default settings and the
-<code>compat</code> (baseline x86-64) build unless stated otherwise. "Peak" is peak committed memory on
-Windows and the peak resident set on Linux. Your disk speed matters most: time per token is
-roughly the bytes read per token divided by the disk's read speed.</p>
-<h2 id="mixture-of-experts-models-4-gib-cap">Mixture-of-experts models (4 GiB cap)<a class="headerlink" href="#mixture-of-experts-models-4-gib-cap" title="Permanent link">&para;</a></h2>
+Kioxia PCIe 4.0 NVMe SSD (5.4–5.5 GB/s measured with the <code>disk_ceiling</code> example), on AC
+power. "Peak" is peak committed memory on Windows and the peak resident set on Linux. Your
+disk speed matters most: time per token is roughly the bytes read per token divided by the
+disk's read speed.</p>
+<p>The decode tables come from the benchmark harness (<code>scripts/bench.py</code>, results in
+<code>bench/results/</code>) with the <code>x86-64-v3</code> build and default settings, on Windows 11, in
+December 2026 (0.6.0). Older sections say which version they
+measured.</p>
+<h2 id="mixture-of-experts-models">Mixture-of-experts models<a class="headerlink" href="#mixture-of-experts-models" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Model</th>
 <th>Size</th>
-<th>Windows</th>
-<th>Linux (WSL2)</th>
+<th>Cap</th>
+<th>Decode</th>
 <th>Peak</th>
 <th>Perplexity*</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Qwen3-30B-A3B</td>
+<td>Qwen3-30B-A3B (Q4_K_M)</td>
 <td>17.3 GiB</td>
-<td>0.47 s/token (0.35–0.42 with an 8 GiB cap)</td>
-<td></td>
-<td>2.9 GiB</td>
+<td>4 GiB</td>
+<td>0.29 s/token</td>
+<td>3.4 GiB</td>
 <td>4.59</td>
 </tr>
 <tr>
-<td>DeepSeek-V2-Lite-Chat</td>
-<td>9.7 GiB</td>
-<td>0.35 s/token</td>
-<td>0.37 s/token</td>
-<td>2.9 GiB</td>
-<td>4.94</td>
+<td>Moonlight-16B-A3B-Instruct (Q4_K_M)</td>
+<td>9.8 GiB</td>
+<td>4 GiB</td>
+<td>0.28 s/token</td>
+<td>3.4 GiB</td>
+<td>4.91</td>
 </tr>
 <tr>
-<td>Moonlight-16B-A3B-Instruct</td>
-<td>9.8 GiB</td>
-<td>0.31–0.35 s/token</td>
-<td>0.32–0.40 s/token</td>
-<td>2.9–3.0 GiB</td>
-<td>4.91</td>
+<td>gpt-oss-20b (MXFP4)</td>
+<td>11.3 GiB</td>
+<td>8 GiB</td>
+<td>0.26 s/token</td>
+<td>7.1 GiB</td>
+<td>5.03</td>
+</tr>
+<tr>
+<td>DeepSeek-V2-Lite-Chat (Q4_K_M, 0.5.1)</td>
+<td>9.7 GiB</td>
+<td>4 GiB</td>
+<td>0.35 s/token</td>
+<td>2.9 GiB</td>
+<td>4.94</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Expert cache:</strong> with a 4 GiB cap it serves 32–49% of the experts each token needs. With
-  8 GiB, Qwen3-30B-A3B reaches 69%.</li>
-<li><strong>Expert prefetching:</strong> 79–87% of prefetched experts are used, and the time spent waiting
-  for experts drops by 30–42%. Under 4 GiB the disk is the limit, so the overall gain there is
-  within run-to-run noise. Under 8 GiB it is about 8%.</li>
+<li><strong>Expert cache:</strong> it takes all the memory the cap leaves except 256 MiB, which is why MoE
+  models peak near the cap. Under 4 GiB, Qwen3-30B-A3B's cache serves about 58% of the
+  experts each token needs; under 8 GiB, 69% in 0.5.1, with a smaller cache.</li>
+<li><strong>Expert prefetching:</strong> 79–87% of prefetched experts are used. It turns itself off when
+  the cache holds under a fifth of the experts (Qwen3-30B-A3B under 4 GiB), where it slowed
+  the other reads more than it saved.</li>
+<li><strong>Linux (WSL2, 0.5.1):</strong> Moonlight 0.32–0.40 s/token and DeepSeek-V2-Lite 0.37 s/token
+  under 4 GiB, reading at 2.5–2.7 GiB/s through WSL's virtual disk.</li>
 </ul>
 <h2 id="dense-models">Dense models<a class="headerlink" href="#dense-models" title="Permanent link">&para;</a></h2>
 <table>
@@ -1251,55 +1288,110 @@ roughly the bytes read per token divided by the disk's read speed.</p>
 <tr>
 <td>Llama-3.1-70B-Instruct</td>
 <td>39.6 GiB</td>
-<td>8 GiB</td>
-<td>9.7 s/token</td>
-<td>4.3 s/token (Llama-3.2-1B, 3.25 tokens per pass)</td>
-<td>2.9 GiB</td>
-</tr>
-<tr>
-<td>Llama-3.1-70B-Instruct, server</td>
-<td>39.6 GiB</td>
 <td>4 GiB</td>
-<td>11.4 s/token</td>
-<td>4.2 s/token</td>
-<td>2.4 / 3.2 GiB</td>
+<td>7.8 s/token</td>
+<td>2.0 s/token (Llama-3.2-1B, 4 per round: 3.83 tokens per pass)</td>
+<td>1.75 / 2.6 GiB</td>
 </tr>
 <tr>
 <td>Qwen2.5-72B-Instruct</td>
 <td>44.2 GiB</td>
 <td>8 GiB</td>
-<td>11.0 s/token</td>
-<td>5.5 s/token (Qwen2.5-0.5B)</td>
-<td>3.2 GiB</td>
+<td>10.0–10.4 s/token†</td>
+<td>3.5 s/token (Qwen2.5-1.5B: 2.5 tokens per pass)</td>
+<td>3.0 GiB</td>
 </tr>
 <tr>
 <td>Llama-3.1-8B-Instruct</td>
 <td>4.6 GiB</td>
-<td>8 GiB</td>
-<td>1.0–1.4 s/token</td>
-<td>0.64–0.84 s/token</td>
-<td>1.4 GiB</td>
+<td>4 GiB</td>
+<td>0.85 s/token</td>
+<td></td>
+<td>0.6 GiB</td>
 </tr>
 <tr>
-<td>Llama-3.2-1B-Instruct</td>
-<td>0.75 GiB</td>
-<td>1 GiB</td>
-<td>0.18 s/token</td>
+<td>Llama-3.1-8B-Instruct, KV cache on disk, 1,600-token context</td>
+<td>4.6 GiB</td>
+<td>4 GiB</td>
+<td>0.85 s/token</td>
+<td></td>
+<td>0.4 GiB</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B (Q8_0)</td>
+<td>0.59 GiB</td>
+<td>4 GiB</td>
+<td>0.136 s/token†</td>
 <td></td>
 <td>0.6 GiB</td>
 </tr>
 </tbody>
 </table>
+<p>† Measured before the December 2026 reader fixes, which made disk-bound decoding 9–14%
+faster.</p>
 <ul>
-<li><strong>70B:</strong> the disk reads 4.0 GiB/s and is busy all the time; compute takes 1.9 s of each
-  9.7 s pass. A long prompt is compute-bound; see <a href="#prompt-processing">Prompt processing</a>.</li>
-<li><strong>Batching:</strong> a batch of 4 prompts on the 8B produces 3.16 tokens per pass.</li>
-<li><strong>KV cache:</strong> Llama-3.1-70B under a 4 GiB cap peaks at 2.3 GiB with a 2048-token context in
-  RAM, and at 1.7 GiB with an 8192-token context on disk.</li>
+<li><strong>Disk:</strong> the dense models read at 5.3–5.4 GB/s, the drive's ceiling, with the disk busy
+  all the time. Two reader threads × 16 MiB pieces (the default) keep it there.</li>
+<li><strong>Other quantizations of Llama-3.1-8B</strong> (under 4 GiB, before the December 2026 reader
+  fixes): IQ4_XS (4.1 GB) 0.89 s/token against 0.99 for Q4_K_M at the time; IQ2_XXS (2.2 GB)
+  0.47 s/token. Fewer bytes per token means proportionally faster decoding.</li>
+<li><strong>Ternary (before the reader fixes):</strong> TriLM-1.5B decodes at 0.13 s/token in TQ1_0
+  (0.40 GB) and 0.12 in TQ2_0.</li>
+<li><strong>A long prompt</strong> is compute-bound; see <a href="#prompt-processing">Prompt processing</a>.</li>
+<li><strong>KV cache (0.5.1):</strong> Llama-3.1-70B under a 4 GiB cap peaks at 2.3 GiB with a 2048-token
+  context in RAM, and at 1.7 GiB with an 8192-token context on disk.</li>
 </ul>
+<h2 id="several-requests-at-once">Several requests at once<a class="headerlink" href="#several-requests-at-once" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>Plain batching</th>
+<th>With speculation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llama-3.1-70B, 4 prompts, 8 GiB, 1B draft</td>
+<td>2.59 s per token overall</td>
+<td>1.50 s (1.73×)</td>
+</tr>
+<tr>
+<td>Llama-3.1-8B, 4 prompts, 1B draft</td>
+<td>0.271 s</td>
+<td>0.164 s (1.65×)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Server, 12 concurrent requests, 8 GiB</th>
+<th><code>--max-batch 4</code></th>
+<th><code>--max-batch auto</code> (default)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llama-3.1-8B, 32 tokens each</td>
+<td>4.0 tokens/s</td>
+<td>9.2 tokens/s (all 12 in each pass)</td>
+</tr>
+<tr>
+<td>Llama-3.1-70B, 16 tokens each</td>
+<td>0.43 tokens/s</td>
+<td>0.65 tokens/s (10 in each pass, the memory limit)</td>
+</tr>
+</tbody>
+</table>
+<p>These were measured before the December 2026 reader fixes, which make every pass faster.</p>
 <h2 id="prompt-processing">Prompt processing<a class="headerlink" href="#prompt-processing" title="Permanent link">&para;</a></h2>
-<p>Prompts are limited by the CPU, not the disk. NVserve's own Q4_K and Q6_K kernels (new in
-0.5.0) against candle's, with the <code>v3</code> build, on AC power, default threads (8):</p>
+<p>Prompts are limited by the CPU, not the disk. With this release's kernels (AVX-VNNI on this
+CPU), a prompt of about 650 tokens on Llama-3.1-8B under 4 GiB takes 8.9 s (<code>prompt-8b</code> in
+the harness), and a 4,200-token prompt is processed 1.9× faster than in 0.5.1 thanks to
+fused attention.</p>
+<p>The 0.5.0 numbers below compare NVserve's own Q4_K and Q6_K kernels with candle's, with the
+<code>v3</code> build, on AC power, default threads (8):</p>
 <table>
 <thead>
 <tr>
@@ -1370,6 +1462,26 @@ roughly the bytes read per token divided by the disk's read speed.</p>
 <td>4.00</td>
 </tr>
 <tr>
+<td>Llama-3.1-8B-Instruct IQ4_XS</td>
+<td>4.79</td>
+</tr>
+<tr>
+<td>Llama-3.1-8B-Instruct IQ2_XXS</td>
+<td>8.39</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B</td>
+<td>11.05</td>
+</tr>
+<tr>
+<td>gpt-oss-20b</td>
+<td>5.03</td>
+</tr>
+<tr>
+<td>TriLM-1.5B (TQ1_0 or TQ2_0)</td>
+<td>8.14</td>
+</tr>
+<tr>
 <td>Qwen3-30B-A3B</td>
 <td>4.59</td>
 </tr>
@@ -1384,7 +1496,7 @@ roughly the bytes read per token divided by the disk's read speed.</p>
 </tbody>
 </table>
 <p>* Perplexities are comparable only between models with the same tokenizer (Llama 3,
-Qwen, DeepSeek, Kimi).</p>
+Qwen, DeepSeek, Kimi, o200k, OLMo).</p>
 <h2 id="threads">Threads<a class="headerlink" href="#threads" title="Permanent link">&para;</a></h2>
 <p>Moonlight-16B-A3B, 4 GiB cap, s/token:</p>
 <table>
@@ -1420,8 +1532,7 @@ Qwen, DeepSeek, Kimi).</p>
 </tr>
 </tbody>
 </table>
-<p>The default is half the cores. The <code>x86-64-v3</code> build's matrix kernels are a further ~20%
-faster than the <code>compat</code> build used for these tables.</p>
+<p>The default is half the cores (measured with 0.5.1's <code>compat</code> build).</p>
 <h2 id="correctness">Correctness<a class="headerlink" href="#correctness" title="Permanent link">&para;</a></h2>
 <p>Every architecture is checked in the test suite:</p>
 <ul>
@@ -1429,9 +1540,13 @@ faster than the <code>compat</code> build used for these tables.</p>
   the expert cache and prefetching.</li>
 <li><strong>Exact f32 mode:</strong> chunked prompts and token-by-token decoding match a single pass within
   0.001%.</li>
-<li><strong>Independent implementations:</strong> candle-transformers' Llama and Qwen2 give the same greedy
-  tokens. Synthetic Qwen3-MoE, DeepSeek-V2 and DeepSeek-V3 models match plain f32 reference
-  implementations within 0.01%.</li>
+<li><strong>Independent implementations:</strong> candle-transformers' Llama, Qwen2 and Qwen3 give the same
+  greedy tokens. Qwen3-0.6B's logits match a plain f32 computation of its weights (perplexity
+  11.05 against 11.02). Synthetic Qwen3-MoE, DeepSeek-V2 and DeepSeek-V3 models match plain
+  f32 reference implementations within 0.01%.</li>
+<li><strong>Batching and speculation:</strong> a row's result does not depend on how many rows share a
+  pass, so speculative decoding's greedy output equals plain decoding exactly.</li>
+<li><strong>Quantization formats:</strong> every dequantizer matches llama.cpp's exactly.</li>
 <li><strong>Negative controls:</strong> these show the reference comparisons would catch a wrong routing,
   RoPE or YaRN detail.</li>
 <li><strong>Tokenizers:</strong> token ids match the models' own tokenizers.</li>

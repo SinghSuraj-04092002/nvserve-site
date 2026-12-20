@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="stylesheets/extra.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -351,7 +351,7 @@
     <div class="nvl-hero__glow" aria-hidden="true"></div>
 
     <div class="nvl-hero__text">
-      <span class="nvl-badge"><span class="nvl-dot"></span>v0.5.1 · Windows &amp; Linux · OpenAI API</span>
+      <span class="nvl-badge"><span class="nvl-dot"></span>v0.6.0 · Windows &amp; Linux · OpenAI API</span>
       <h1 id="nvl-title">Big models.<br><span class="nvl-grad">Small machines.</span></h1>
       <p class="nvl-lead">
         Run 70B-class and mixture-of-experts LLMs on an ordinary system with 4–8&nbsp;GB of RAM and no GPU.
@@ -385,7 +385,7 @@
       <div class="nvl-hud__row"><span>Layer</span><b id="nvl-layer">1 / 48</b></div>
       <div class="nvl-hud__row"><span>Pass</span><b id="nvl-pass">1</b></div>
       <div class="nvl-hud__row"><span>Model on disk</span><b>17.3 GiB</b></div>
-      <div class="nvl-hud__row"><span>RAM used</span><b>2.9 GiB</b></div>
+      <div class="nvl-hud__row"><span>RAM used</span><b>3.4 GiB</b></div>
       <div class="nvl-hud__legend">
         <span><i class="nvl-sw nvl-sw--disk"></i>expert read from SSD</span>
         <span><i class="nvl-sw nvl-sw--cache"></i>expert cache hit</span>
@@ -408,7 +408,7 @@
       <div class="nvl-stat__label">Llama-3.1-70B on disk</div>
     </div>
     <div class="nvl-stat nvl-reveal">
-      <div class="nvl-stat__num">&lt; <span data-count="3.2" data-decimals="1">0</span> GiB</div>
+      <div class="nvl-stat__num">&lt; <span data-count="3" data-decimals="0">0</span> GiB</div>
       <div class="nvl-stat__label">RAM to run it</div>
     </div>
     <div class="nvl-stat nvl-reveal">
@@ -416,7 +416,7 @@
       <div class="nvl-stat__label">GPUs needed</div>
     </div>
     <div class="nvl-stat nvl-reveal">
-      <div class="nvl-stat__num"><span data-count="2.7" data-decimals="1">0</span>×</div>
+      <div class="nvl-stat__num"><span data-count="3.8" data-decimals="1">0</span>×</div>
       <div class="nvl-stat__label">faster with speculative decoding</div>
     </div>
   </section>
@@ -437,7 +437,7 @@
     <div class="nvl-grid3">
       <article class="nvl-card nvl-tilt nvl-reveal">
         <h3>Streams with direct I/O</h3>
-        <p>Each layer is one aligned block, read straight into a small ring of buffers. The disk stays busy, the page cache stays out of the way.</p>
+        <p>Each layer is one aligned block, read by two threads straight into a small ring of buffers. The disk runs at its full speed, and the page cache stays out of the way.</p>
         <a href="guides/memory/">Memory and performance →</a>
       </article>
       <article class="nvl-card nvl-tilt nvl-reveal">
@@ -447,7 +447,7 @@
       </article>
       <article class="nvl-card nvl-tilt nvl-reveal">
         <h3>Several tokens per pass</h3>
-        <p>A small draft model guesses ahead and one pass of the big model checks every guess. Concurrent requests share each pass too.</p>
+        <p>A small draft model guesses ahead and one pass of the big model checks every guess, for every request at once. Concurrent requests share each pass, and the batch grows while the disk is the bottleneck.</p>
         <a href="guides/speculative-decoding/">Speculative decoding →</a>
       </article>
     </div>
@@ -478,20 +478,20 @@
     <div class="nvl-bench nvl-reveal">
       <div class="nvl-bench__legend"><span><i class="nvl-sw nvl-sw--disk"></i>size on disk</span><span><i class="nvl-sw nvl-sw--slot"></i>RAM used</span></div>
       <div class="nvl-bench__row" data-model="Llama-3.1-70B">
-        <div class="nvl-bench__name">Llama-3.1-70B <small>4.2 s/token with a 1B draft</small></div>
-        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="39.6"><span>39.6 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="3.2"><span>3.2 GiB</span></div></div>
+        <div class="nvl-bench__name">Llama-3.1-70B <small>2.0 s/token with a 1B draft</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="39.6"><span>39.6 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="2.6"><span>2.6 GiB</span></div></div>
       </div>
       <div class="nvl-bench__row">
-        <div class="nvl-bench__name">Qwen3-30B-A3B <small>0.35–0.47 s/token</small></div>
-        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="17.3"><span>17.3 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="2.9"><span>2.9 GiB</span></div></div>
+        <div class="nvl-bench__name">Qwen3-30B-A3B <small>0.29 s/token</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="17.3"><span>17.3 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="3.4"><span>3.4 GiB</span></div></div>
       </div>
       <div class="nvl-bench__row">
-        <div class="nvl-bench__name">Moonlight-16B-A3B <small>0.31–0.35 s/token</small></div>
-        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="9.8"><span>9.8 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="3.0"><span>3.0 GiB</span></div></div>
+        <div class="nvl-bench__name">Moonlight-16B-A3B <small>0.28 s/token</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="9.8"><span>9.8 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="3.4"><span>3.4 GiB</span></div></div>
       </div>
       <div class="nvl-bench__row">
-        <div class="nvl-bench__name">DeepSeek-V2-Lite <small>0.35 s/token</small></div>
-        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="9.7"><span>9.7 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="2.9"><span>2.9 GiB</span></div></div>
+        <div class="nvl-bench__name">Llama-3.1-8B <small>0.85 s/token</small></div>
+        <div class="nvl-bench__bars"><div class="nvl-bar nvl-bar--disk" data-value="4.6"><span>4.6 GiB</span></div><div class="nvl-bar nvl-bar--ram" data-value="0.6"><span>0.6 GiB</span></div></div>
       </div>
       <a class="nvl-link" href="benchmarks/">All benchmarks →</a>
     </div>
@@ -503,10 +503,12 @@
     <p class="nvl-sub nvl-reveal">Validated against independent implementations, token for token.</p>
     <div class="nvl-models">
       <div class="nvl-model nvl-tilt nvl-reveal"><b>Llama 3.x</b><span>1B · 8B · 70B</span></div>
-      <div class="nvl-model nvl-tilt nvl-reveal"><b>Qwen2.5</b><span>0.5B · 72B</span></div>
-      <div class="nvl-model nvl-tilt nvl-reveal"><b>Qwen3 MoE</b><span>30B-A3B · thinking</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>Qwen2.5</b><span>0.5B · 1.5B · 72B</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>Qwen3</b><span>0.6B · 30B-A3B · thinking</span></div>
       <div class="nvl-model nvl-tilt nvl-reveal"><b>DeepSeek-V2</b><span>latent attention</span></div>
       <div class="nvl-model nvl-tilt nvl-reveal"><b>DeepSeek-V3 arch</b><span>Moonlight-16B-A3B</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>gpt-oss</b><span>20b · MXFP4 · harmony</span></div>
+      <div class="nvl-model nvl-tilt nvl-reveal"><b>Every GGUF type</b><span>Q2_K–Q8_0 · IQ1–IQ4 · ternary</span></div>
     </div>
   </section>
 

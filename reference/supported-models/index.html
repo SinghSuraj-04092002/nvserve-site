@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -939,6 +939,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#gpt-oss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gpt-oss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#known-gaps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1124,6 +1135,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#gpt-oss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gpt-oss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#known-gaps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1192,9 +1214,9 @@
 <tbody>
 <tr>
 <td><code>llama</code></td>
-<td>Llama 3, 3.1, 3.2, 3.3; DeepSeek-R1-Distill-Llama</td>
-<td>Llama-3.2-1B, Llama-3.1-8B, Llama-3.1-70B</td>
-<td>Llama 3 (R1 distills: completion only)</td>
+<td>Llama 3, 3.1, 3.2, 3.3; DeepSeek-R1-Distill-Llama; TriLM (ternary)</td>
+<td>Llama-3.2-1B, Llama-3.1-8B, Llama-3.1-70B, TriLM-1.5B</td>
+<td>Llama 3 (R1 distills, TriLM: completion only)</td>
 </tr>
 <tr>
 <td><code>qwen2</code></td>
@@ -1205,7 +1227,7 @@
 <tr>
 <td><code>qwen3</code></td>
 <td>Qwen3 dense</td>
-<td>not yet validated</td>
+<td>Qwen3-0.6B</td>
 <td>ChatML, with thinking</td>
 </tr>
 <tr>
@@ -1220,6 +1242,12 @@
 <td>DeepSeek-V2-Lite-Chat, Moonlight-16B-A3B</td>
 <td>DeepSeek, Kimi</td>
 </tr>
+<tr>
+<td><code>gpt-oss</code></td>
+<td>gpt-oss-20b, gpt-oss-120b</td>
+<td>gpt-oss-20b (token ids match tiktoken; logits checked against NVserve's exact f32 path only)</td>
+<td>harmony, with reasoning</td>
+</tr>
 </tbody>
 </table>
 <p>"Validated" means:</p>
@@ -1232,14 +1260,25 @@
 <p>Models with an architecture not in this table are refused at conversion.</p>
 <h3 id="tokenizers">Tokenizers<a class="headerlink" href="#tokenizers" title="Permanent link">&para;</a></h3>
 <p>Byte-level BPE tokenizers are built from the GGUF file itself, with these pre-tokenizers:
-<code>llama-bpe</code> (Llama 3), <code>qwen2</code>, <code>deepseek-r1-qwen</code>, <code>deepseek-llm</code> (DeepSeek-V2) and
-<code>kimi-k2</code> (Moonlight, Kimi).</p>
+<code>llama-bpe</code> (Llama 3), <code>qwen2</code>, <code>deepseek-r1-qwen</code>, <code>deepseek-llm</code> (DeepSeek-V2),
+<code>kimi-k2</code> (Moonlight, Kimi), <code>gpt-4o</code> (gpt-oss), and <code>gpt2</code> and <code>olmo</code> (OLMo, TriLM).</p>
+<h3 id="gpt-oss">gpt-oss<a class="headerlink" href="#gpt-oss" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Chat uses OpenAI's harmony format with the template's system message (reasoning effort
+  "medium"). A leading <code>system</code> message becomes the developer instructions.</li>
+<li><code>nvserve serve</code> returns the <code>analysis</code> channel as <code>reasoning_content</code> and the <code>final</code>
+  channel as the answer. With <code>"chat_template_kwargs": {"enable_thinking": false}</code> (or
+  <code>--no-think</code>), an empty analysis message is written for the model, which then answers
+  directly.</li>
+<li><code>nvserve run --chat</code> prints every channel, with the channel names inline.</li>
+<li>Tool calls and gpt-oss-120b have not been tried.</li>
+</ul>
 <h3 id="known-gaps">Known gaps<a class="headerlink" href="#known-gaps" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>DeepSeek-V3 and R1 (671B):</strong> the routing they use is supported and tested on Moonlight,
-  but the models have not been run. They need about 380 GB of disk at Q4.</li>
-<li><strong>Split GGUF files</strong> (<code>-00001-of-0000N.gguf</code>): not supported yet.</li>
-<li><strong>Qwen3 dense:</strong> implemented but not yet checked against a real model.</li>
+<li><strong>DeepSeek-V3 and R1 (671B), Qwen3-235B-A22B:</strong> the architectures are supported (the
+  DeepSeek-V3 routing is tested on Moonlight), but these models have not been run. They need
+  about 130–380 GB of disk. They are published as split GGUF files, which convert directly
+  (see <a href="../../guides/models/#converting">Models</a>).</li>
 <li><strong>DeepSeek-R1 distills:</strong> their <code>&lt;｜User｜&gt;</code> chat template is not recognized yet, so
   <code>--chat</code> and <code>/v1/chat/completions</code> refuse them. Plain completion works.</li>
 <li><strong>Not supported:</strong> Mistral, Gemma, Phi and other architectures. So are vision and audio
@@ -1255,12 +1294,15 @@
 </thead>
 <tbody>
 <tr>
-<td>Q4_0, Q4_1, Q5_0, Q5_1, Q8_0, Q2_K, Q3_K, Q4_K, Q5_K, Q6_K, F16, BF16, F32</td>
-<td>IQ types (IQ1–IQ4), TQ types</td>
+<td>Q4_0, Q4_1, Q5_0, Q5_1, Q8_0, Q2_K, Q3_K, Q4_K, Q5_K, Q6_K, IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S, IQ4_NL, IQ4_XS, MXFP4, TQ1_0, TQ2_0, F16, BF16, F32</td>
+<td>Q8_1, Q8_K (activation types, not used for weights)</td>
 </tr>
 </tbody>
 </table>
-<p>Files labelled Q4_K_M, Q5_K_M and so on mix several of the supported types and work as-is.</p>
+<p>Files labelled Q4_K_M, Q5_K_M, IQ2_M, IQ3_XS and so on mix several of the supported types and
+work as-is. Below about 2 bits per weight (IQ1_S, IQ1_M), small models lose most of their
+quality: Llama-3.2-1B's perplexity on our sample text goes from 7.4 at Q4_K_M to 113 at IQ1_M.
+Those types are meant for very large models.</p>
 <h2 id="draft-model-pairs">Draft-model pairs<a class="headerlink" href="#draft-model-pairs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1276,7 +1318,7 @@
 </tr>
 <tr>
 <td>Qwen2.5 (7B–72B)</td>
-<td>Qwen2.5-0.5B-Instruct or Qwen2.5-1.5B-Instruct</td>
+<td>Qwen2.5-1.5B-Instruct (15% faster than 0.5B for the 72B), or Qwen2.5-0.5B-Instruct where memory is tight</td>
 </tr>
 </tbody>
 </table>

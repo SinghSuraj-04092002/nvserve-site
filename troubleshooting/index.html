@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1257,8 +1257,8 @@
 <li>use <code>--kv disk</code> to keep the KV cache off RAM;</li>
 <li>with <code>serve</code>, lower <code>--max-batch</code>.</li>
 </ul>
-<p>The weight slots are a fixed cost of twice the largest block. <code>nvserve inspect</code> shows it as
-the "slot size".</p>
+<p>The weight slots are a fixed cost of twice the largest decoder layer. <code>nvserve inspect</code>
+shows it as the "streaming slot size".</p>
 <h2 id="the-file-system-does-not-support-direct-io-use-buffered">"the file system does not support direct I/O ... use --buffered"<a class="headerlink" href="#the-file-system-does-not-support-direct-io-use-buffered" title="Permanent link">&para;</a></h2>
 <p>NVserve reads models with direct I/O (<code>O_DIRECT</code> on Linux), which some file systems refuse,
 for example some network shares and FUSE mounts. Either move the <code>.nvpack</code> to a local disk,

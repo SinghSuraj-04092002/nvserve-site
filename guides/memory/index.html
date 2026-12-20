@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1300,7 +1300,7 @@ apply.</p>
 <tbody>
 <tr>
 <td>Weight slots</td>
-<td>2 × the largest block, e.g. 2 × 822 MiB for Llama-3.1-70B (its output layer)</td>
+<td>2 × the largest decoder layer (at least 32 MiB each), e.g. 2 × 519 MiB for Llama-3.1-70B. The larger output layer is read in slot-sized pieces</td>
 <td><code>--slots</code></td>
 </tr>
 <tr>
@@ -1315,7 +1315,7 @@ apply.</p>
 </tr>
 <tr>
 <td>Expert cache (MoE only)</td>
-<td>most of what is left</td>
+<td>all that is left, less 256 MiB</td>
 <td><code>--expert-cache</code></td>
 </tr>
 <tr>
@@ -1355,7 +1355,9 @@ apply.</p>
 </table>
 <p>With <code>--kv auto</code>, the default, it stays in RAM when the budget allows and otherwise goes to
 disk, where only the layer being computed is in RAM. <code>--kv ram</code> and <code>--kv disk</code> force one or
-the other. Disk KV files are temporary and deleted when NVserve exits. They go to the
+the other. The disk tier reads each layer's history one layer ahead, while the previous
+layer computes, so it runs as fast as the RAM tier: Llama-3.1-8B at a 1,600-token context
+measured 1.09 s/token either way. Disk KV files are temporary and deleted when NVserve exits. They go to the
 system temp directory, or <code>/var/tmp</code> on Linux, unless you set <code>--kv-dir</code>.</p>
 <p>Under a 4 GiB cap, Llama-3.1-70B peaks at 2.3 GiB with a 2048-token context in RAM, and at
 1.7 GiB with an 8192-token context on disk.</p>
@@ -1375,22 +1377,25 @@ reads:</p>
 <tbody>
 <tr>
 <td><code>--mem-limit 4G</code></td>
-<td>2.1 GiB</td>
-<td>48%</td>
-<td>0.47</td>
+<td>3.0 GiB</td>
+<td>58%</td>
+<td>0.32</td>
 </tr>
 <tr>
 <td><code>--mem-limit 8G</code></td>
-<td>5.1 GiB</td>
-<td>69%</td>
-<td>0.35–0.42</td>
+<td>7.0 GiB</td>
+<td>78%</td>
+<td>0.26</td>
 </tr>
 </tbody>
 </table>
-<p><code>--expert-cache auto</code>, the default, uses most of what <code>--mem-limit</code> leaves, or 1 GiB without
-a limit. Give a size (<code>2G</code>) to fix it, or <code>0</code> to turn it off.</p>
-<p>NVserve also predicts the next layer's experts and reads them ahead (<code>--expert-prefetch</code>,
-default 8). 80–87% of those guesses are used.</p>
+<p><code>--expert-cache auto</code>, the default, uses everything <code>--mem-limit</code> leaves except 256 MiB, or
+1 GiB without a limit. Give a size (<code>2G</code>) to fix it, or <code>0</code> to turn it off.</p>
+<p>NVserve can also predict the next layer's experts and read them ahead (<code>--expert-prefetch</code>).
+80–87% of those guesses are used, but the extra reads compete with the regular ones. By
+default it reads 8 ahead, except when the expert cache holds under a fifth of the experts:
+there the disk is already busy with cache misses, and prefetching made Qwen3-30B-A3B 3.6%
+slower under 4 GiB, so it is off. <code>--expert-prefetch N</code> sets it either way.</p>
 <h2 id="what-decides-the-speed">What decides the speed<a class="headerlink" href="#what-decides-the-speed" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The disk, for most models.</strong> Each token reads the model, or its active experts, from
@@ -1446,8 +1451,8 @@ pool with all cores but two. That makes prompts about 10% faster on the 16-core 
 </tr>
 <tr>
 <td><code>--readers</code>, <code>--chunk-mb</code></td>
-<td>1, 64</td>
-<td>split each layer read across threads; one whole read was fastest on NVMe under Windows</td>
+<td>auto</td>
+<td>split each layer read across threads, in pieces of this many MiB; 2 × 16 MiB keeps an NVMe drive under Windows fullest, for every model</td>
 </tr>
 <tr>
 <td><code>--resident</code></td>

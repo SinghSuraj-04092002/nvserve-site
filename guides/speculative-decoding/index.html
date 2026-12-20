@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1162,6 +1162,7 @@ fast:</p>
 <tr>
 <th>Target</th>
 <th>Draft</th>
+<th>Cap</th>
 <th>Plain</th>
 <th>With draft</th>
 <th>Tokens per pass</th>
@@ -1171,26 +1172,30 @@ fast:</p>
 <tr>
 <td>Llama-3.1-70B</td>
 <td>Llama-3.2-1B</td>
-<td>9.7 s/token</td>
-<td>4.3 s/token</td>
-<td>3.25</td>
+<td>4 GiB</td>
+<td>7.8 s/token</td>
+<td>2.0 s/token</td>
+<td>3.83</td>
 </tr>
 <tr>
-<td>Llama-3.1-8B</td>
+<td>Qwen2.5-72B</td>
+<td>Qwen2.5-1.5B</td>
+<td>8 GiB</td>
+<td></td>
+<td>3.5 s/token</td>
+<td>2.50</td>
+</tr>
+<tr>
+<td>Llama-3.1-8B (0.5.1)</td>
 <td>Llama-3.2-1B</td>
+<td>8 GiB</td>
 <td>1.4 s/token</td>
 <td>0.64–0.84 s/token</td>
 <td>2.7</td>
 </tr>
-<tr>
-<td>Qwen2.5-72B</td>
-<td>Qwen2.5-0.5B</td>
-<td>11.0 s/token</td>
-<td>5.5 s/token</td>
-<td>1.96</td>
-</tr>
 </tbody>
 </table>
+<p>Measured with 4 drafts per round, on an Intel Core Ultra 7 255H with a PCIe 4.0 NVMe SSD.</p>
 <ul>
 <li><strong>Matching tokenizers.</strong> The draft must use the same tokenizer as the target, and NVserve
   checks this at startup. Llama-3.2-1B drafts for any Llama 3.x model. Qwen2.5-0.5B and
@@ -1198,8 +1203,10 @@ fast:</p>
   sizes.</li>
 <li><strong>Memory.</strong> The draft costs its full size in RAM. Under <code>--mem-limit</code>, a draft that does
   not fit is dropped with a note, and generation continues without it.</li>
-<li><strong>Draft quality.</strong> A larger draft is accepted more often. Qwen2.5-0.5B is accepted only
-  24% of the time for the 72B, so Qwen2.5-1.5B should do better.</li>
+<li><strong>Draft quality.</strong> A larger draft is accepted more often. For Qwen2.5-72B, Qwen2.5-1.5B
+  (1.0 GB) is the better draft: in the same session it ran at 4.0 s/token against 4.6–4.7
+  for Qwen2.5-0.5B, with 41% of its drafts accepted against 36% (plain decoding:
+  10.0–10.4 s/token).</li>
 </ul>
 <h2 id="without-a-draft-model">Without a draft model<a class="headerlink" href="#without-a-draft-model" title="Permanent link">&para;</a></h2>
 <p><code>--lookup</code> proposes the continuation of an earlier occurrence of the latest few tokens. It
@@ -1208,18 +1215,24 @@ extraction.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvserve<span class="w"> </span>run<span class="w"> </span>model.nvpack<span class="w"> </span>--lookup<span class="w"> </span>--prompt<span class="w"> </span><span class="s2">"..."</span>
 </code></pre></div>
 <h2 id="draft-length">Draft length<a class="headerlink" href="#draft-length" title="Permanent link">&para;</a></h2>
-<p><code>--draft-tokens auto</code>, the default, picks between 1 and 8 drafted tokens per pass. It
-measures pass times and acceptance as it goes and keeps adapting, also across server
-requests. A number fixes the length (<code>--draft-tokens 4</code>). Each drafted token adds CPU work
-to the verifying pass, so longer is not always better. In back-to-back runs on the 8B,
-<code>auto</code> was 20–30% faster than a fixed 4.</p>
+<p><code>--draft-tokens auto</code>, the default, picks up to 8 drafted tokens per pass. It measures pass
+times and acceptance as it goes and keeps adapting, also across server requests. A number
+fixes the length (<code>--draft-tokens 4</code>). Each drafted token adds CPU work to the verifying
+pass, so longer is not always better. In back-to-back runs on the 8B, <code>auto</code> was 20–30%
+faster than a fixed 4.</p>
+<p>When several requests generate at once, <code>auto</code> chooses each one's draft length separately,
+from how often that request's drafts are accepted. A request whose drafts keep failing (for
+example prompt lookup on text that does not repeat) drafts little or nothing, while one that
+copies its input drafts the most. A draft is proposed only if it has at least a 10% chance
+of being accepted.</p>
 <h2 id="in-the-server">In the server<a class="headerlink" href="#in-the-server" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nvserve<span class="w"> </span>serve<span class="w"> </span>llama-3.1-70b.nvpack<span class="w"> </span>--draft<span class="w"> </span>llama-3.2-1b.nvpack<span class="w"> </span>--mem-limit<span class="w"> </span>4G
 </code></pre></div>
-<p>The server speculates while exactly one request is generating. Concurrent requests share
-plain passes instead, which already uses each pass for several tokens. Llama-3.1-70B under a
-4 GiB cap generated at 4.2 s/token with the 1B draft, against 11.4 s/token plain, with
-identical text.</p>
+<p>Every request speculates, also when several run at once: each gets its own drafts, and one
+pass verifies all of them, with identical text to plain decoding. With four requests at once
+under 8 GiB, Llama-3.1-70B produced a token every 1.50 s overall, against 2.59 s with plain
+batching (1.73×).</p>
+<p><code>nvserve run</code> speculates the same way for several <code>--prompt</code>s.</p>
 <p>At the end of a run, <code>run</code> prints the acceptance rate, the tokens per verify pass and the
 average draft length:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>speculate  14 verify passes, 29/96 drafts accepted (30%), 3.00 tokens per pass, k 6.9 on average (auto)

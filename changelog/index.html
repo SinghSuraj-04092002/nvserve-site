@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -944,6 +944,78 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#060" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#faster-streaming-from-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Faster streaming from disk
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#faster-kernels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Faster kernels
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#more-tokens-per-pass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More tokens per pass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-models-and-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New models and formats
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#051" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1106,6 +1178,78 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#060" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#faster-streaming-from-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Faster streaming from disk
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#faster-kernels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Faster kernels
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#more-tokens-per-pass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More tokens per pass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-models-and-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New models and formats
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#051" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1189,6 +1333,112 @@
 
 
 <h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
+<h2 id="060">0.6.0<a class="headerlink" href="#060" title="Permanent link">&para;</a></h2>
+<p>Faster streaming from disk, fast kernels for every quantization type, speculative decoding
+for every request in a batch, and new models and formats: gpt-oss, IQ1–IQ4, MXFP4, ternary,
+Qwen3 dense, and models split into several GGUF files.</p>
+<p>All numbers below were measured on an Intel Core Ultra 7 255H with an NVMe SSD under
+Windows 11, against the previous build in the same session (see
+<a href="../benchmarks/">Benchmarks</a>).</p>
+<h3 id="faster-streaming-from-disk">Faster streaming from disk<a class="headerlink" href="#faster-streaming-from-disk" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The disk runs at its ceiling:</strong> Llama-3.1-8B now reads its weights at 5.4 GB/s, the
+  drive's measured maximum, instead of 4.7.</li>
+<li>The weight readers stay running and read the next layer's pieces while the current
+    layer's last pieces finish, instead of waiting at every layer.</li>
+<li>The token embedder no longer keeps an ordinary (cached) file handle open on the model.
+    While one was open, Windows added cache-coherency work to every unbuffered read of the
+    file, a fixed cost per request.</li>
+<li>Each layer is read by 2 threads in 16 MiB pieces, for every model (0.5.1 read each layer
+    in one request). <code>--readers</code> and <code>--chunk-mb</code> still override this.</li>
+<li>Under 4 GiB: Llama-3.1-8B 0.98 → 0.85 s/token, Llama-3.1-70B 8.9 → 7.8, Qwen3-30B-A3B
+    0.343 → 0.294, Moonlight-16B-A3B 0.31 → 0.28, and Llama-3.1-8B with the disk KV cache
+    0.99 → 0.85. Prompt processing is unchanged.</li>
+<li><strong>Smaller weight slots:</strong> each slot now fits the largest decoder layer instead of the
+  output layer, which is read in slot-sized pieces of whole vocabulary rows. Slots shrink
+  (Qwen3-30B-A3B 243 → 32 MiB, Llama-3.1-8B ~420 → 133 MiB, Llama-3.1-70B ~860 → 519 MiB),
+  and peak memory drops by about 0.1 GiB for MoE models and 0.6 GiB for the dense 8B and 70B.</li>
+<li><strong>A bigger expert cache:</strong> it gets all the memory <code>--mem-limit</code> leaves except 256 MiB,
+  instead of three quarters of it. Under 4 GiB, Qwen3-30B-A3B's expert-cache hit rate rises
+  from 48% to 58%.</li>
+<li><strong>Expert prefetching decides for itself:</strong> <code>--expert-prefetch</code> defaults to <code>auto</code>, which
+  reads 8 experts ahead unless the cache holds under a fifth of the experts. There, cache
+  misses already keep the disk busy and prefetches slowed the other reads.</li>
+<li><strong>The disk KV cache is as fast as the RAM one:</strong> each layer's history is read on a
+  background thread while the previous layer computes. Llama-3.1-8B with a 1,600-token
+  context: 1.22 → 1.09 s/token, the same as with the KV cache in RAM.</li>
+</ul>
+<h3 id="faster-kernels">Faster kernels<a class="headerlink" href="#faster-kernels" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>NVserve's own AVX2 matmuls for every common type:</strong> Q2_K, Q3_K, Q5_K, Q8_0, Q4_0, Q4_1,
+  Q5_0, Q5_1, F16 and BF16 join Q4_K and Q6_K. Against candle, on Llama-8B-sized matrices,
+  256-token prompt batches run 2.0–2.2× faster for Q2_K, 2.8–3.0× for Q3_K, 3.0–3.2× for
+  Q5_K, 5.0–5.3× for Q8_0, 5.3–5.6× for Q4_0, 8.8–10.3× for Q5_0, 10–13× for Q4_1 and Q5_1,
+  2.2–2.4× for F16 and 6.3–7.2× for BF16. A token's result does not depend on how many
+  tokens share the pass.</li>
+<li><strong>Faster single tokens for the K-quants:</strong> the kernels for 1–3 tokens decode each
+  half-block once and prefetch the weights ahead. Q6_K, in every Q4_K_M model, went from
+  0.85× to 1.06–1.26× of candle's speed.</li>
+<li><strong>AVX-VNNI for prompts</strong> (Intel Alder Lake and later): prompt batches are about 30% faster
+  for Q8_0, 25% for Q5_0, 15% for Q5_1 and Q2_K, 10% for Q4_0 and 5% for Q3_K–Q6_K. Results
+  are bit-identical with it on or off; <code>NVSERVE_VNNI=0</code> turns it off.</li>
+<li><strong>Rows of any multiple of 32:</strong> the Q8_0, IQ4_NL and MXFP4 kernels take them in place
+  (gpt-oss's rows are 2880 long). A 2880 × 2880 Q8_0 matmul at batch 1 went from 7 to
+  300 GFLOP/s.</li>
+<li><strong>Much faster attention at long contexts:</strong> a fused kernel reads the KV cache in place,
+  shares each KV head among its query heads, and uses an online softmax. A 4,200-token
+  prompt on Llama-3.1-8B is processed 1.9× faster, and the tokens after it decode 2.3×
+  faster. <code>NVSERVE_ATTENTION=reference</code> selects the previous path. Models with multi-head
+  latent attention (DeepSeek, Moonlight) are unchanged.</li>
+</ul>
+<h3 id="more-tokens-per-pass">More tokens per pass<a class="headerlink" href="#more-tokens-per-pass" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Speculative decoding for several requests at once:</strong> with <code>--draft</code> or <code>--lookup</code>, every
+  request in a batch speculates, and one pass verifies all their drafts. Greedy output is
+  unchanged. With four prompts and the Llama-3.2-1B draft, Llama-3.1-70B under 8 GiB
+  produced a token every 1.50 s overall instead of 2.59 s with plain batching (1.73×), and
+  Llama-3.1-8B every 0.164 s instead of 0.271 (1.65×). <code>nvserve run</code> accepts <code>--draft</code> and
+  <code>--lookup</code> with several <code>--prompt</code>s.</li>
+<li><strong>Draft length per request:</strong> with <code>--draft-tokens auto</code> (the default), each request's
+  draft length follows its own acceptance; a request whose drafts keep failing drafts little
+  or nothing.</li>
+<li><strong>Better prompt lookup:</strong> <code>--lookup</code> copies from the earlier passage that matches the end
+  of the text longest, following what most such passages continue with. Turning a list into
+  JSON on Llama-3.1-8B was 3.7% faster; other tasks are as fast as before.</li>
+<li><strong>The server batches as many requests as the disk allows:</strong> <code>--max-batch</code> defaults to
+  <code>auto</code>. 4 requests always run together, and more join while each pass still waits on the
+  disk, up to what <code>--mem-limit</code> allows (at most 32; 8 without <code>--mem-limit</code>). With 12
+  concurrent requests under 8 GiB, Llama-3.1-8B served 9.2 tokens/s instead of 4.0, and
+  Llama-3.1-70B 0.65 instead of 0.43. <code>--max-batch N</code> still fixes the limit.</li>
+<li><strong>A better draft for Qwen2.5:</strong> Qwen2.5-1.5B-Instruct drafts for Qwen2.5-72B 15% faster
+  than Qwen2.5-0.5B (2.5× plain decoding under 8 GiB), and is now the recommended Qwen draft.</li>
+</ul>
+<h3 id="new-models-and-formats">New models and formats<a class="headerlink" href="#new-models-and-formats" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>gpt-oss and MXFP4:</strong> gpt-oss-20b runs from its MXFP4 GGUF: attention sinks and the
+  sliding window, its biased experts and router, the GPT-4o (o200k) tokenizer, and the
+  harmony chat format with the reasoning returned as <code>reasoning_content</code>. Under 8 GiB it
+  decodes at 0.30 s per token; perplexity on our sample text is 5.03.</li>
+<li><strong>IQ4_NL and IQ4_XS:</strong> Llama-3.1-8B IQ4_XS (4.1 GB) has perplexity 4.79 against 4.84 for
+  Q4_K_M, and decodes 10% faster because there is less to read.</li>
+<li><strong>IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS and IQ3_S:</strong> Llama-3.1-8B IQ2_XXS (2.2 GB)
+  decodes 2.1× faster than Q4_K_M under 4 GiB, with perplexity 8.39 against 4.84.</li>
+<li><strong>Ternary models (TQ1_0, TQ2_0):</strong> BitNet-style models such as TriLM-1.5B, with its <code>olmo</code>
+  tokenizer. TQ1_0 and TQ2_0 give exactly the same results.</li>
+<li>Every new format's dequantizer matches llama.cpp's exactly, and each has fast AVX2 kernels.</li>
+<li><strong>Qwen3 dense, checked on a real model:</strong> Qwen3-0.6B matches an exact f32 computation of
+  the same weights (perplexity 11.05 against 11.02) and passes the server's OpenAI checks,
+  with thinking on and off.</li>
+<li><strong>Split GGUF models:</strong> <code>convert</code>, <code>inspect</code> and <code>verify --against</code> accept models published
+  as several files (<code>name-00001-of-00004.gguf</code>, as llama.cpp's <code>gguf-split</code> writes them):
+  name any one file. The result is the same <code>.nvpack</code> as from a single file, and a missing or
+  misnamed part is reported by name.</li>
+</ul>
+<h3 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>nvserve run --stats-json FILE</code></strong> writes a run's statistics as JSON, for benchmark scripts.</li>
+<li>The disk's busy time in the statistics now counts any time a read is in flight.</li>
+</ul>
 <h2 id="051">0.5.1<a class="headerlink" href="#051" title="Permanent link">&para;</a></h2>
 <p>The website, and packaging fixes. NVserve itself works as in 0.5.0.</p>
 <ul>
