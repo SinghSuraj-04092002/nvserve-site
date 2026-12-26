@@ -1,1 +1,39 @@
 /* Docs-page tweaks. The landing page has its own styles in assets/landing/landing.css. */
+
+/* Material caps the page at 61rem (1220px), which leaves wide empty margins on desktop
+   screens. 72rem (1440px) gives the text column more room while lines stay readable. */
+.md-grid {
+  max-width: 72rem;
+}
+
+/* Contact page: the two ways to reach the author, side by side. */
+.nv-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 1.6rem;
+}
+
+.nv-contact a {
+  display: block;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nv-contact a:hover {
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.15);
+}
+
+.nv-contact b {
+  display: block;
+  color: var(--md-default-fg-color);
+}
+
+.nv-contact span {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.85em;
+}

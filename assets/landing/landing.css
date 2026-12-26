@@ -298,7 +298,8 @@
 
 /* ---------- Sections ---------- */
 
-.nvl-section { padding: 5rem clamp(1rem, 5vw, 5rem); max-width: 76rem; margin: 0 auto; }
+/* Sections sit 6rem apart: enough to separate them without dark empty bands. */
+.nvl-section { padding: 3rem clamp(1rem, 5vw, 5rem); max-width: 76rem; margin: 0 auto; }
 
 .nvl-h2 {
   font-size: clamp(1.8rem, 3.6vw, 2.8rem) !important;
@@ -308,7 +309,7 @@
   color: var(--nv-fg) !important;
 }
 
-.nvl-sub { color: var(--nv-dim); font-size: 1.05rem; margin: 0 0 2.4rem; max-width: 40rem; }
+.nvl-sub { color: var(--nv-dim); font-size: 1.05rem; margin: 0 0 1.8rem; max-width: 40rem; }
 
 .nvl-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .nvl-reveal.is-visible { opacity: 1; transform: none; }
@@ -338,7 +339,7 @@
 .nvl-stat__label { color: var(--nv-dim); font-size: 0.85rem; margin-top: 0.3rem; }
 
 /* Pipeline. */
-.nvl-pipe { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 3rem; }
+.nvl-pipe { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem; }
 
 .nvl-pipe__node {
   flex: 0 0 11rem;
@@ -386,12 +387,18 @@
 /* Cards. */
 .nvl-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
 
+/* Cards in a row share the tallest one's height; the link sits at the bottom of each, so a
+   shorter card has no gap under its link. */
 .nvl-card {
   padding: 1.5rem;
   border-radius: var(--nv-radius);
   border: 1px solid var(--nv-line);
   background: linear-gradient(160deg, rgba(139, 92, 246, 0.10), rgba(14, 14, 28, 0.6) 55%);
+  display: flex;
+  flex-direction: column;
 }
+
+.nvl-card > a { margin-top: auto; }
 
 .nvl-card h3 { margin: 0 0 0.6rem !important; font-size: 1.1rem !important; color: var(--nv-fg) !important; }
 .nvl-card p { color: var(--nv-dim); font-size: 0.9rem; line-height: 1.6; margin: 0 0 1rem; }
@@ -473,7 +480,8 @@
 .nvl-bench .nvl-link { display: inline-block; margin-top: 1rem; }
 
 /* Models. */
-.nvl-models { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+/* Seven tiles: 4 + 3 rows, rather than 5 + 2 with a wide empty gap. */
+.nvl-models { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 
 .nvl-model {
   padding: 1.3rem 1rem;
@@ -485,10 +493,32 @@
 .nvl-model b { display: block; font-size: 1rem; }
 .nvl-model span { color: var(--nv-dim); font-size: 0.8rem; }
 
+/* Contact. */
+.nvl-contact { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2.5rem; align-items: center; }
+.nvl-contact .nvl-sub { margin-bottom: 0; }
+/* Side by side when each card can hold the email address on one line, stacked otherwise. */
+.nvl-contact__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+
+.nvl-contact__card {
+  display: block;
+  padding: 1.3rem 1.2rem;
+  border-radius: var(--nv-radius);
+  border: 1px solid var(--nv-line);
+  background: radial-gradient(120% 100% at 0% 0%, rgba(139, 92, 246, 0.14), rgba(14, 14, 28, 0.7) 60%);
+  color: var(--nv-fg) !important;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.nvl-contact__card b { display: block; font-size: 1rem; margin: 0.4rem 0 0.15rem; }
+.nvl-contact__card span:last-child { color: var(--nv-teal); font-size: 0.82rem; overflow-wrap: break-word; }
+.nvl-contact__icon { display: block; color: var(--nv-teal); filter: drop-shadow(0 0 8px rgba(46, 230, 197, 0.5)); }
+.nvl-contact__icon svg { width: 1.5rem; height: 1.5rem; fill: currentColor; display: block; }
+
 /* Final band. */
 .nvl-final {
   text-align: center;
-  padding: 6rem 1rem 7rem;
+  padding: 3.5rem 1rem 4rem;
   background: radial-gradient(700px 300px at 50% 100%, rgba(139, 92, 246, 0.3), transparent 70%);
 }
 
@@ -501,6 +531,12 @@
   .nvl-hud { display: none; }
 }
 
+/* Wide screens: the "Generated tokens" box sits to the right of the hero text, so the hero
+   needs no tall bottom padding to keep them apart. */
+@media (min-width: 76.25em) {
+  .nvl-hero { padding-bottom: 7rem; min-height: min(100vh, 820px); min-height: min(100svh, 820px); }
+}
+
 @media (max-width: 60em) {
   .nvl-hero { align-items: flex-start; padding-top: 3rem; min-height: 0; padding-bottom: 24rem; }
   .nvl-hero h1 { font-size: clamp(2rem, 10.5vw, 2.6rem); }
@@ -511,7 +547,7 @@
   .nvl-pipe__node { flex: none; width: 100%; max-width: 20rem; }
   .nvl-pipe__wire { width: 2px; height: 2.2rem; flex: none; background: linear-gradient(180deg, rgba(139, 92, 246, 0.2), rgba(46, 230, 197, 0.4)); }
   .nvl-pipe__wire i { left: -3px; animation-name: nvl-flow-v; }
-  .nvl-grid3, .nvl-section--split { grid-template-columns: 1fr; }
+  .nvl-grid3, .nvl-section--split, .nvl-contact { grid-template-columns: 1fr; }
   .nvl-models { grid-template-columns: repeat(2, 1fr); }
   .nvl-bench__row { grid-template-columns: 1fr; }
 }
