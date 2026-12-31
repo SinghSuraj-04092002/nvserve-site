@@ -328,6 +328,25 @@
   
   
     <li class="md-tabs__item">
+      <a href="../../mac-testers/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Mac testers
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../../troubleshooting/" class="md-tabs__link">
         
   
@@ -1074,6 +1093,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../mac-testers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mac testers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../troubleshooting/" class="md-nav__link">
         
   
@@ -1224,8 +1270,12 @@
 <a href="https://pypi.org/project/nvserve/">PyPI</a> with pip.</p>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>System:</strong> Windows 10 or 11, or Linux with glibc 2.34 or newer (Ubuntu 22.04+, Debian 12+,
-  RHEL/Rocky/Alma 9+, Fedora 35+), on an x86-64 CPU.</li>
+<li><strong>System:</strong> one of</li>
+<li>Windows 10 or 11 on an x86-64 CPU;</li>
+<li>Linux with glibc 2.34 or newer (Ubuntu 22.04+, Debian 12+, RHEL/Rocky/Alma 9+,
+    Fedora 35+) on an x86-64 CPU;</li>
+<li>macOS 11 or newer on Apple Silicon (M1 and later). The Mac build is new and
+    experimental; Intel Macs are not supported.</li>
 <li><strong>Python:</strong> 3.8 or newer, for pip. NVserve itself does not use Python.</li>
 <li><strong>Memory:</strong> 4 GB of RAM or more. NVserve uses 2–3 GB for most models. See
   <a href="../../guides/memory/">Memory and performance</a>.</li>
@@ -1233,7 +1283,7 @@
   <code>.gguf</code> download and the <code>.nvpack</code> made from it). You can delete the <code>.gguf</code> afterwards.</li>
 </ul>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">Linux</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">Linux</label><label for="__tabbed_1_3">macOS</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">pip</span> <span class="n">install</span> <span class="n">nvserve</span>
@@ -1248,26 +1298,40 @@
 a plain <code>pip install</code>. Use <a href="https://pipx.pypa.io">pipx</a>, as above, or a virtual
 environment. Elsewhere, <code>pip install nvserve</code> works too.</p>
 </div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pipx<span class="w"> </span>install<span class="w"> </span>nvserve
+</code></pre></div>
+<p>Homebrew's Python refuses a plain <code>pip install</code>; use <a href="https://pipx.pypa.io">pipx</a>
+(<code>brew install pipx</code>) or a virtual environment.</p>
+<p>Without Python, the install script downloads the release archive instead:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/SinghSuraj-04092002/NVserve/main/install/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+</code></pre></div>
+<p>The program is signed ad hoc, not notarized by Apple. pip, pipx and the script are not
+affected, but if you download the <code>.tar.gz</code> with a browser, macOS refuses to start it
+("cannot be opened because the developer cannot be verified"). Clear the download mark
+once: <code>xattr -d com.apple.quarantine nvserve</code>.</p>
+</div>
 </div>
 </div>
 <h2 id="upgrade-and-uninstall">Upgrade and uninstall<a class="headerlink" href="#upgrade-and-uninstall" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Windows</label><label for="__tabbed_2_2">Linux</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Windows</label><label for="__tabbed_2_2">Linux and macOS</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">pip</span> <span class="n">install</span> <span class="n">-U</span> <span class="n">nvserve</span>     <span class="c"># upgrade to the latest version</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">pip</span> <span class="n">uninstall</span> <span class="n">nvserve</span>      <span class="c"># remove it</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">pip</span> <span class="n">install</span> <span class="n">-U</span> <span class="n">nvserve</span>     <span class="c"># upgrade to the latest version</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">pip</span> <span class="n">uninstall</span> <span class="n">nvserve</span>      <span class="c"># remove it</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pipx<span class="w"> </span>upgrade<span class="w"> </span>nvserve<span class="w">       </span><span class="c1"># upgrade to the latest version</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>pipx<span class="w"> </span>uninstall<span class="w"> </span>nvserve<span class="w">     </span><span class="c1"># remove it</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pipx<span class="w"> </span>upgrade<span class="w"> </span>nvserve<span class="w">       </span><span class="c1"># upgrade to the latest version</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>pipx<span class="w"> </span>uninstall<span class="w"> </span>nvserve<span class="w">     </span><span class="c1"># remove it</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>To install a specific version, name it: <code>pip install nvserve==0.6.0</code>.</p>
+<p>To install a specific version, name it: <code>pip install nvserve==0.6.1</code>.</p>
 <h2 id="which-build">Which build?<a class="headerlink" href="#which-build" title="Permanent link">&para;</a></h2>
-<p>The package contains two builds of NVserve and runs the one your CPU supports:</p>
+<p>On macOS there is one build, for every Apple Silicon chip. On Windows and Linux the package
+contains two builds of NVserve and runs the one your CPU supports:</p>
 <table>
 <thead>
 <tr>
@@ -1289,8 +1353,8 @@ environment. Elsewhere, <code>pip install nvserve</code> works too.</p>
 <p>The <code>v3</code> build has about 20% faster matrix kernels. To choose a build yourself, set
 <code>NVSERVE_BUILD</code> to <code>v3</code> or <code>compat</code>.</p>
 <h2 id="check-the-installation">Check the installation<a class="headerlink" href="#check-the-installation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="gp">$ </span>nvserve<span class="w"> </span>--version
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="go">nvserve 0.6.0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="gp">$ </span>nvserve<span class="w"> </span>--version
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="go">nvserve 0.6.1</span>
 </code></pre></div>
 <p>Next: <a href="../quickstart/">Quick start</a>.</p>
 

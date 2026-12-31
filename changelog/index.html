@@ -328,6 +328,25 @@
   
   
     <li class="md-tabs__item">
+      <a href="../mac-testers/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Mac testers
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../troubleshooting/" class="md-tabs__link">
         
   
@@ -970,6 +989,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#061" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#apple-silicon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apple Silicon
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#060" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1157,6 +1204,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../mac-testers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mac testers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../troubleshooting/" class="md-nav__link">
         
   
@@ -1229,6 +1303,34 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#061" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.6.1
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.6.1">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#apple-silicon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apple Silicon
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#060" class="md-nav__link">
@@ -1386,6 +1488,31 @@
 
 
 <h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
+<h2 id="061">0.6.1<a class="headerlink" href="#061" title="Permanent link">&para;</a></h2>
+<p>NVserve runs on Apple Silicon Macs (M1 and later, macOS 11+). The Mac build is new and
+experimental; nothing changes on Windows and Linux.</p>
+<h3 id="apple-silicon">Apple Silicon<a class="headerlink" href="#apple-silicon" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Install:</strong> <code>pipx install nvserve</code> (or <code>pip</code> in a virtual environment) picks the new
+  <code>macosx_11_0_arm64</code> wheel, and <code>install.sh</code> installs the <code>nvserve-0.6.1-macos-arm64.tar.gz</code>
+  archive. Intel Macs are not supported.</li>
+<li><strong>NEON kernels for every quantized type:</strong> Q2_K–Q6_K, Q8_0, Q4_0, Q4_1, Q5_0, Q5_1, IQ4_NL,
+  IQ4_XS, MXFP4, the IQ1–IQ3 codebook types, TQ1_0 and TQ2_0, with <code>sdot</code> from the dotprod
+  extension every Apple Silicon chip has. Attention uses the same fused algorithm as on x86.</li>
+<li><strong>The same output as on a PC:</strong> the Mac kernels compute exactly what the x86 kernels
+  compute, bit for bit, so a model gives the same text on both. On GitHub's Apple Silicon
+  machines, three small models produce the same greedy text as on x86, and a token's result
+  does not depend on how many tokens share the pass, as on x86.</li>
+<li><strong>Streaming from the SSD</strong> bypasses the file cache with <code>F_NOCACHE</code>, as <code>O_DIRECT</code> does on
+  Linux.</li>
+<li><strong>Memory:</strong> macOS cannot cap a process's memory, so <code>--mem-limit</code> plans the run and says
+  that the cap is not enforced. Peak memory is reported from <code>getrusage</code>.</li>
+<li><strong>Not notarized:</strong> the program is signed ad hoc. pip, pipx and the install script are not
+  affected; an archive downloaded with a browser needs <code>xattr -d com.apple.quarantine nvserve</code>
+  once.</li>
+<li><strong>Speed is not measured on real Macs yet.</strong> The <a href="../mac-testers/">Mac testers</a> page has a
+  10-minute benchmark to run and send back.</li>
+</ul>
 <h2 id="060">0.6.0<a class="headerlink" href="#060" title="Permanent link">&para;</a></h2>
 <p>Faster streaming from disk, fast kernels for every quantization type, speculative decoding
 for every request in a batch, and new models and formats: gpt-oss, IQ1–IQ4, MXFP4, ternary,

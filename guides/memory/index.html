@@ -328,6 +328,25 @@
   
   
     <li class="md-tabs__item">
+      <a href="../../mac-testers/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Mac testers
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../../troubleshooting/" class="md-tabs__link">
         
   
@@ -1119,6 +1138,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../mac-testers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mac testers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../troubleshooting/" class="md-nav__link">
         
   
@@ -1335,7 +1381,9 @@ models.</p>
 </li>
 <li>
 <p><strong>Enforces the cap</strong> on the process: a Job Object on Windows and <code>RLIMIT_DATA</code> on Linux.
-   This is also how to check that a model really fits a smaller machine.</p>
+   This is also how to check that a model really fits a smaller machine. macOS has no way
+   to cap a process's memory, so there the plan is made and printed but the cap is not
+   checked (NVserve says so); the peak memory it reports shows what the run used.</p>
 </li>
 </ol>
 <p>Leave the operating system its share: on an 8 GB system, <code>--mem-limit 4G</code>–<code>5G</code> is a sensible
